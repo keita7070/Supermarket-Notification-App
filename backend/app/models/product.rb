@@ -39,7 +39,7 @@ class Product < ApplicationRecord
   has_many :notification_logs, dependent: :destroy
   # 何%OFFか（割引率）を計算するロジック
   def discount_rate
-    return 0 if original_price.blank? || discount_price.blank? || original_price <= 0 || discount_price >= price
+    return 0 if original_price.blank? || discount_price.blank? || original_price <= 0 || discount_price >= original_price
 
     (((original_price - discount_price).to_f / original_price) * 100).round
   end
