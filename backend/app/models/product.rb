@@ -39,21 +39,21 @@ class Product < ApplicationRecord
   has_many :notification_logs, dependent: :destroy
   # 何%OFFか（割引率）を計算するロジック
   def discount_rate
-    return 0 if price.blank? || sale_price.blank? || price <= 0 || sale_price >= price
+    return 0 if original_price.blank? || discount_price.blank? || original_price <= 0 || discount_price >= original_price
 
-    (((price - sale_price).to_f / price) * 100).round
+    (((original_price - discount_price).to_f / original_price) * 100).round
   end
 
   def discounted?
     discount_rate > 0
   end
-input_price = 
-input_sale = 
+ 
+  def self.show_discount(input_price, input_sale)
+    product = self.new(original_price: input_price, discount_price: input_sale)
 
-product = Product.new(price: input_price, sale_price: input_sale)
-
-puts "定価: #{product.price} 円"
-puts "販売価格: #{product.sale_price} 円"
-puts "割引率の結果: #{product.discount_rate}% OFF"
+    puts "定価: #{product.original_price} 円"
+    puts "販売価格: #{product.discount_price} 円"
+    puts "割引率の結果: #{product.discount_rate}% OFF"
+  end
 
 end
