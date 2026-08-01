@@ -33,4 +33,27 @@ class Product < ApplicationRecord
       errors.add(:discount_price, "は元の価格（original_price）より安く設定してください")
     end
   end
+  
+  # 商品は特定の店舗に所属する
+  belongs_to :store
+  has_many :notification_logs, dependent: :destroy
+  # 何%OFFか（割引率）を計算するロジック
+  def discount_rate
+    return 0 if price.blank? || sale_price.blank? || price <= 0 || sale_price >= price
+
+    (((price - sale_price).to_f / price) * 100).round
+  end
+
+  def discounted?
+    discount_rate > 0
+  end
+input_price = 
+input_sale = 
+
+product = Product.new(price: input_price, sale_price: input_sale)
+
+puts "定価: #{product.price} 円"
+puts "販売価格: #{product.sale_price} 円"
+puts "割引率の結果: #{product.discount_rate}% OFF"
+
 end
