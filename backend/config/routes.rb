@@ -5,10 +5,8 @@ Rails.application.routes.draw do
   # APIエンドポイントの定義 (v1)
   namespace :api do
     namespace :v1 do
-      # 商品一覧(index)と商品詳細(show)のルーティングを許可
-      resources :products, only: [:index, :show]
-      # :create を追加して POST /api/v1/products を有効化
-      resources :products, only: [:index, :show, :create]
+      # 商品API（一覧・詳細・作成・更新・削除）
+      resources :products, only: [:index, :show, :create, :update, :destroy]
     end
   end
 
