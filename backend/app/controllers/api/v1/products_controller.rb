@@ -1,5 +1,5 @@
 class Api::V1::ProductsController < ApplicationController
-  # show, update, destroy の実行前に、共通で対象の商品をDBから検索します
+  # show, update, destroy の実行前に、共通で対象の商品をDBから検索
   before_action :set_product, only: [:show, :update, :destroy]
 
   # 1. GET /api/v1/products (商品一覧: F-03)
@@ -48,7 +48,7 @@ class Api::V1::ProductsController < ApplicationController
   # 5. DELETE /api/v1/products/:id (商品削除: F-12)
   def destroy
     @product.destroy
-    head :no_content # 成功時、コンテンツなし(204 No Content)を返す
+    head :no_content # 成功時、204 No Content を返却
   end
 
   private
@@ -57,7 +57,7 @@ class Api::V1::ProductsController < ApplicationController
   def set_product
     @product = Product.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    # 商品が見つからない場合は404エラーを返す
+    # 商品が見つからない場合は404エラーを返却
     render json: { error: "指定された商品が見つかりません" }, status: :not_found
   end
 
@@ -69,11 +69,11 @@ class Api::V1::ProductsController < ApplicationController
     )
   end
 
-  # JSONに変換する際、モデルで作った「割引率」や「期限切れ判定」の計算結果も添えて返す
+  # JSONに変換する際、モデルで作った計算結果や関連データも添えて返却
   def product_as_json(product)
     product.as_json.merge(
-      discount_percentage: product.discount_percentage,
-      expired: product.expired?,
+      discount_percentage: product.respond_to?(:discount_percentage) ? product.discount_percentage : product.discount_rate,
+      expired: product.respond_to?(:expired?) ? product.expired? : false,
       store_name: product.store&.name
     )
   end
