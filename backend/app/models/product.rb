@@ -3,8 +3,17 @@ class Product < ApplicationRecord
   belongs_to :store
 
   # ステータス管理 (0: 販売中, 1: 売り切れ)
-  enum status: { on_sale: 0, sold_out: 1 }
+  enum :status, { draft: 0, on_sale: 1, sold_out: 2 }, default: :on_sale
 
+  # コントローラーやビューなど外部から呼ぶメソッドは private の上に配置します
+  def discount_rate
+    return 0 if original_price.nil? || original_price.zero?
+    ((original_price - discount_price).to_f / original_price * 100).round
+  end
+
+  def expired?
+    sale_end_at.present? && sale_end_at < Time.current
+  end
   # 【バリデーション設定】
   # 1. 必須チェック (presence: true)
   validates :name, presence: true
@@ -23,6 +32,12 @@ class Product < ApplicationRecord
   # 3. カスタムバリデーション (独自ルールの追加)
   validate :discount_price_must_be_less_than_original_price
 
+  def discount_rate
+    return 0 if original_price.blank? || discount_price.blank? || original_price <= 0 || discount_price >= original_price
+
+    (((original_price - discount_price).to_f / original_price) * 100).round
+  end
+
   private
 
   # 割引価格が元の価格以上になっていたらエラーにする
@@ -38,11 +53,6 @@ class Product < ApplicationRecord
   belongs_to :store
   has_many :notification_logs, dependent: :destroy
   # 何%OFFか（割引率）を計算するロジック
-  def discount_rate
-    return 0 if original_price.blank? || discount_price.blank? || original_price <= 0 || discount_price >= original_price
-
-    (((original_price - discount_price).to_f / original_price) * 100).round
-  end
 
   def discounted?
     discount_rate > 0
