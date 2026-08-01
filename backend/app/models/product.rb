@@ -47,13 +47,13 @@ class Product < ApplicationRecord
   def discounted?
     discount_rate > 0
   end
-input_price = 
-input_sale = 
+ 
+  def show_discount(input_price, input_sale)
+    product = Product.new(price: input_price, sale_price: input_sale)
 
-product = Product.new(price: input_price, sale_price: input_sale)
-
-puts "定価: #{product.price} 円"
-puts "販売価格: #{product.sale_price} 円"
-puts "割引率の結果: #{product.discount_rate}% OFF"
+    puts "定価: #{product.price} 円"
+    puts "販売価格: #{product.sale_price} 円"
+    puts "割引率の結果: #{product.discount_rate}% OFF"
+  end
 
 end
