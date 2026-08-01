@@ -1,17 +1,15 @@
 Rails.application.routes.draw do
-  # Define your application routes per the DSL in https://guides.rubyonrails.org/routing.html
-
-  # Reveal health status on /up that returns 200 if the app boots with no exceptions, otherwise 500.
-  # Can be used by load balancers and uptime monitors to verify that the app is live.
+  # ヘルスチェック用ルート（Rails標準）
   get "up" => "rails/health#show", as: :rails_health_check
 
-   Rails.application.routes.draw do
+  # APIエンドポイントの定義 (v1)
   namespace :api do
     namespace :v1 do
-      resources :products, only: [:index]
-      end
+      # Phase 2: 商品一覧(index)と商品詳細(show)のルーティングを許可
+      resources :products, only: [:index, :show]
     end
   end
-  # Defines the root path route ("/")
+
+  # ルートパスの設定（必要な場合にコメントアウトを解除）
   # root "posts#index"
 end
