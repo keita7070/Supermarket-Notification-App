@@ -5,8 +5,12 @@ Rails.application.routes.draw do
   # APIエンドポイントの定義 (v1)
   namespace :api do
     namespace :v1 do
-      # 商品API（一覧・詳細・作成・更新・削除）
-      resources :products, only: [:index, :show, :create, :update, :destroy]
+      # 商品API（CRUD 5アクション + 個別通知用カスタムアクション）
+      resources :products, only: [:index, :show, :create, :update, :destroy] do
+        member do
+          post :notify
+        end
+      end
     end
   end
 

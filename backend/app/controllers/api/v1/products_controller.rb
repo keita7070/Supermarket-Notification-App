@@ -1,6 +1,6 @@
 class Api::V1::ProductsController < ApplicationController
-  # show, update, destroy の実行前に、URLの :id を元に対象商品をDBから検索
-  before_action :set_product, only: [:show, :update, :destroy]
+  # show, update, destroy, notify の実行前に、URLの :id を元に対象商品をDBから検索
+  before_action :set_product, only: [:show, :update, :destroy, :notify]
 
   # 1. GET /api/v1/products (商品一覧: F-03)
   def index
@@ -39,31 +39,40 @@ class Api::V1::ProductsController < ApplicationController
 
   # 4. PUT/PATCH /api/v1/products/:id (商品更新: F-12)
   def update
-    # 送信されたパラメータで商品を更新
     if @product.update(product_params)
-      # 更新成功時: 最新の商品データを返却 (200 OK)
       render json: product_as_json(@product)
     else
-      # バリデーションエラー時: HTTP 422 とエラー内容を返却
       render json: { errors: @product.errors.full_messages }, status: :unprocessable_entity
     end
   end
 
   # 5. DELETE /api/v1/products/:id (商品削除: F-12)
   def destroy
-    # レコードをデータベースから削除
     @product.destroy
-    # 削除成功時: 中身なし（204 No Content）を返却
-    head :no_content
+    head :no_content # 成功時、204 No Content を返却
+  end
+
+  # 6. POST /api/v1/products/:id/notify (商品通知カスタムアクション)
+  def notify
+    # サービスクラスを呼び出して通知処理を実行
+    notification_service = WebPushNotificationService.new(@product)
+
+    if notification_service.call
+      render json: {
+        message: "商品の通知を正常に送信しました！",
+        product_id: @product.id
+      }, status: :ok
+    else
+      render json: { error: "通知の送信に失敗しました" }, status: :unprocessable_entity
+    end
   end
 
   private
 
-  # URLの :id を元に商品を検索する共通処理
+  # URLの :id を元に商品を検索する共通処理（全6アクション中4つで共有）
   def set_product
     @product = Product.find(params[:id])
   rescue ActiveRecord::RecordNotFound
-    # 商品が見つからない場合は404エラーを返却
     render json: { error: "指定された商品が見つかりません" }, status: :not_found
   end
 
@@ -78,7 +87,7 @@ class Api::V1::ProductsController < ApplicationController
   # JSONに変換する際、モデルで作った計算結果や関連データも添えて返却
   def product_as_json(product)
     product.as_json.merge(
-      discount_percentage: product.discount_rate, # またはモデル側の定義に合わせて product.discount_percentage
+      discount_percentage: product.discount_rate,
       expired: product.respond_to?(:expired?) ? product.expired? : false,
       store_name: product.store&.name
     )
