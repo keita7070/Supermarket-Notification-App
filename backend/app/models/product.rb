@@ -29,7 +29,7 @@ class Product < ApplicationRecord
   validates :discount_price, numericality: { greater_than_or_equal_to: 0 }
   validates :quantity, numericality: { greater_than_or_equal_to: 0 }
 
-  # 3. カスタムバリデーション (独自ルールの追加)
+  # 4. カスタムバリデーション (価格の大小関係)
   validate :discount_price_must_be_less_than_original_price
 
   def discount_rate
@@ -63,7 +63,7 @@ class Product < ApplicationRecord
 
     puts "定価: #{product.original_price} 円"
     puts "販売価格: #{product.discount_price} 円"
-    puts "割引率の結果: #{product.discount_rate}% OFF"
+    puts "割引率: #{product.discount_rate}% OFF"
   end
 
 end
