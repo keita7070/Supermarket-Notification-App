@@ -1,11 +1,10 @@
-// 店舗情報の型定義
 export interface Store {
   id: number;
   name: string;
   address: string;
+  business_hours: string | null;
 }
 
-// 商品情報の型定義
 export interface Product {
   id: number;
   name: string;
@@ -14,5 +13,9 @@ export interface Product {
   discount_price: number;
   quantity: number;
   category: string;
+  sale_end_at: string | null;
+  status: "draft" | "on_sale" | "sold_out";
+  discount_percentage: number;
+  expired: boolean;
   store: Store;
 }
