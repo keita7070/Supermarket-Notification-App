@@ -1,12 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Product } from "@/types/product";
 import { getAllProducts, deleteProduct } from "@/lib/api";
 import { useRequireStoreAuth } from "@/lib/useRequireStoreAuth";
-import { useAuth } from "@/lib/AuthContext";
 
 const STATUS_LABEL: Record<Product["status"], string> = {
   draft: "下書き",
@@ -15,9 +13,7 @@ const STATUS_LABEL: Record<Product["status"], string> = {
 };
 
 export default function StoreProductsPage() {
-  const router = useRouter();
-  const { store, ready } = useRequireStoreAuth();
-  const { logoutStore } = useAuth();
+  const { ready } = useRequireStoreAuth();
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -48,25 +44,9 @@ export default function StoreProductsPage() {
   if (!ready) return <div className="p-8 text-center">読み込み中...</div>;
   if (loading) return <div className="p-8 text-center">読み込み中...</div>;
 
-  function handleLogout() {
-    logoutStore();
-    router.push("/store/login");
-  }
-
   return (
-       <main className="max-w-4xl mx-auto p-4 md:p-8">
-       <div className="flex flex-wrap items-center justify-between gap-3 mb-3 text-sm text-gray-600">
-        <span>{store?.name} でログイン中</span>
-        <button onClick={handleLogout} className="text-red-600 underline">
-          ログアウト
-        </button>
-      </div>
-       <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-        <h1 className="text-2xl font-bold">商品管理</h1>
-        <Link href="/store/products/new" className="bg-orange-500 text-white font-bold px-4 py-2 rounded">
-          + 新規登録
-        </Link>
-      </div>
+    <>
+      <h2 className="text-2xl font-bold mb-6">商品一覧</h2>
 
       {errorMessage && <div className="mb-4 p-3 bg-red-50 text-red-700 rounded text-sm">{errorMessage}</div>}
 
@@ -97,6 +77,6 @@ export default function StoreProductsPage() {
           </div>
         ))}
       </div>
-    </main>
+    </>
   );
 }
