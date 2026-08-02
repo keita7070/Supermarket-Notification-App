@@ -1,12 +1,6 @@
-class AddIndexesToProductsAndSubscriptions < ActiveRecord::Migration[7.0]
+class AddIndexesToProductsAndSubscriptions < ActiveRecord::Migration[8.1]
   def change
-    # 店舗ごとの商品検索を高速化
-    add_index :products, :store_id
-
-    # 販売ステータスによる絞り込みを高速化
-    add_index :products, :status
-
-    # プッシュ通知のエンドポイントの重複防止と検索高速化
-    add_index :subscriptions, :endpoint, unique: true if table_exists?(:subscriptions)
+    # すでにインデックスが存在していればエラーにせずスキップする
+    add_index :products, :store_id, name: "index_products_on_store_id", if_not_exists: true unless index_exists?(:products, :store_id)
   end
 end

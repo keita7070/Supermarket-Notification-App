@@ -1,4 +1,4 @@
-class Users::RegistrationsController < Devise::registrationsController
+class Users::RegistrationsController < Devise::RegistrationsController
     before_action :configure_sign_up_params, only: [:create]
     protected
     def configure_sign_up_params
