@@ -11,6 +11,9 @@ Rails.application.routes.draw do
           post :notify
         end
       end
+
+      # プッシュ通知の購読情報登録用ルートを追加
+      resources :subscriptions, only: [:create]
     end
   end
 
