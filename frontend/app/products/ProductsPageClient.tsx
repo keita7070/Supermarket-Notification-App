@@ -163,15 +163,12 @@ export default function ProductsPageClient({ products }: { products: Product[] }
           ) : (
             <div className="grid">
               {filteredProducts.map((product) => (
-                <Link
-                  key={product.id}
-                  href={`/products/${product.id}`}
-                  className="pcard"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    openDetail(product);
-                  }}
-                >
+                  <Link
+                      key={product.id}
+                      href={`/products/${product.id}`}
+                      className="pcard"
+                  >
+
                   <div className="pcard-photo">
                     <div className="pcard-tag">{formatDiscountBadge(product.discount_percentage)}</div>
                     {product.image_url ? (
