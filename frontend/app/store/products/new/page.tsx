@@ -3,11 +3,13 @@
 import { useRef, useState, FormEvent, ChangeEvent } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct } from "@/lib/api";
+import { useRequireStoreAuth } from "@/lib/useRequireStoreAuth";
 
 const CATEGORIES = ["精肉", "青果", "惣菜", "鮮魚", "パン", "乳製品"];
 
 export default function NewProductPage() {
   const router = useRouter();
+  const { ready } = useRequireStoreAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [imageDataUrl, setImageDataUrl] = useState<string | null>(null);
@@ -59,6 +61,8 @@ export default function NewProductPage() {
       setSubmitting(false);
     }
   }
+
+  if (!ready) return <div className="p-8 text-center">読み込み中...</div>;
 
   return (
     <main className="min-h-screen bg-[#f3e4c0] p-4 md:p-10">

@@ -16,13 +16,16 @@ Store.destroy_all
 
 puts "店舗データ（Store）を作成中..."
 
-# 1. デモ用店舗の作成
+# 1. デモ用店舗の作成（管理者ログイン用アカウント）
 store = Store.create!(
   name: "スーパータナカ 渋谷本店",
   address: "東京都渋谷区宇田川町 1-2-3",
   latitude: 35.661771,
   longitude: 139.698501,
-  business_hours: "09:00 - 22:00"
+  business_hours: "09:00 - 22:00",
+  email: "tanaka@example.com",
+  password: "password1234",
+  password_confirmation: "password1234"
 )
 
 puts "商品データ（Product）を作成中..."
@@ -97,7 +100,7 @@ products_data = [
     discount_price: 750,
     quantity: 0,
     category: "惣菜",
-    sale_end_at: Time.current - 10.minutes, # セール終了済み
+    sale_end_at: Time.current + 10.minutes, # セール終了済み
     status: :sold_out
   }
 ]

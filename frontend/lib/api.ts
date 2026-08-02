@@ -1,11 +1,21 @@
 import { Product } from "@/types/product";
+import { getToken } from "@/lib/auth";
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-async function apiFetch<T>(path: string, options?: RequestInit): Promise<T> {
+async function apiFetch<T>(
+  path: string,
+  options?: RequestInit,
+  requireAuth?: boolean
+): Promise<T> {
+  const token = requireAuth ? getToken() : null;
   const res = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { "Content-Type": "application/json" },
     ...options,
+    headers: {
+      "Content-Type": "application/json",
+      ...(options?.headers ?? {}),
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
   });
 
   const text = await res.text();
@@ -45,25 +55,49 @@ export interface ProductInput {
 }
 
 export function createProduct(input: ProductInput): Promise<Product> {
-  return apiFetch<Product>("/api/v1/products", {
-    method: "POST",
-    body: JSON.stringify({ product: input }),
-  });
+  return apiFetch<Product>(
+    "/api/v1/products",
+    { method: "POST", body: JSON.stringify({ product: input }) },
+    true
+  );
 }
+
 export function getAllProducts(): Promise<Product[]> {
   return apiFetch<Product[]>("/api/v1/products?all=true");
 }
 
 export function updateProduct(id: number, input: ProductInput): Promise<Product> {
-  return apiFetch<Product>(`/api/v1/products/${id}`, {
-    method: "PATCH",
-    body: JSON.stringify({ product: input }),
-  });
+  return apiFetch<Product>(
+    `/api/v1/products/${id}`,
+    { method: "PATCH", body: JSON.stringify({ product: input }) },
+    true
+  );
 }
 
 export function deleteProduct(id: number): Promise<void> {
-  return apiFetch<void>(`/api/v1/products/${id}`, {
-    method: "DELETE",
-  });
+  return apiFetch<void>(
+    `/api/v1/products/${id}`,
+    { method: "DELETE" },
+    true
+  );
 }
 
+export interface AuthAccount {
+  id: number;
+  name: string;
+  email: string;
+}
+
+export interface StoreAuthResponse {
+  status: string;
+  message: string;
+  token: string;
+  store: AuthAccount;
+}
+
+export function loginStore(email: string, password: string): Promise<StoreAuthResponse> {
+  return apiFetch<StoreAuthResponse>("/api/v1/store/login", {
+    method: "POST",
+    body: JSON.stringify({ email, password }),
+  });
+}
