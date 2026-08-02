@@ -12,6 +12,12 @@ Rails.application.routes.draw do
         end
       end
     end
+
+  devise_for :users, path: 'users', controllers: {
+    registrations: "users/registrations",
+  }
+
+  root 'users#show'
   end
 
   # ルートパスの設定（必要な場合にコメントアウトを解除）
