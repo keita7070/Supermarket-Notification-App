@@ -1,4 +1,5 @@
 class User < ApplicationRecord
   has_many :notification_logs, dependent: :destroy
-  has_secure_password
+  devise :d atabase_authenticatable
+  :recoverable, :rememberable, :validatable
 end
