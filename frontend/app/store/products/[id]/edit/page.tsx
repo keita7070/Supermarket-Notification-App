@@ -95,8 +95,8 @@ export default function EditProductPage() {
   if (!ready || loading) return <div className="p-8 text-center">読み込み中...</div>;
 
   return (
-    <main className="min-h-screen bg-[#f3e4c0] p-4 md:p-10">
-      <div className="border-t-4 border-[#4b3b2a] max-w-3xl mx-auto pt-8">
+    <>
+      <div className="border-t-4 border-[#4b3b2a] max-w-3xl pt-8">
         <h1 className="text-3xl font-bold mb-8">商品を編集</h1>
 
         {errorMessage && (
@@ -237,6 +237,6 @@ export default function EditProductPage() {
           </div>
         </form>
       </div>
-    </main>
+    </>
   );
 }

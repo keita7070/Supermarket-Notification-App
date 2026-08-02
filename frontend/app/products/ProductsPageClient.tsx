@@ -5,10 +5,13 @@ import Link from "next/link";
 import { Product } from "@/types/product";
 import { categoryEmoji, formatDiscountBadge, formatRemainingTime } from "@/lib/format";
 import ProductDetailContent from "@/components/ProductDetailContent";
+import { getProducts } from "@/lib/api";
+
 
 type SortOrder = "endingSoon" | "discountDesc" | "priceAsc";
 
-export default function ProductsPageClient({ products }: { products: Product[] }) {
+export default function ProductsPageClient({ initialProducts }: { initialProducts: Product[] }) {
+  const[products, setProducts]=useState(initialProducts);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [sortOrder, setSortOrder] = useState<SortOrder>("endingSoon");
@@ -17,9 +20,16 @@ export default function ProductsPageClient({ products }: { products: Product[] }
   const [now, setNow] = useState(() => new Date());
 
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 60000);
+    const timer = setInterval(() => {
+      getProducts()
+        .then(setProducts)
+        .catch(() => {
+          // 取得失敗時は次回のポーリングに任せる
+        });
+    }, 30000); // 30秒ごとに再取得
     return () => clearInterval(timer);
   }, []);
+
 
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {

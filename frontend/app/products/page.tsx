@@ -5,5 +5,5 @@ import "./products.css";
 export default async function ProductsPage() {
   const products = await getProducts();
 
-  return <ProductsPageClient products={products} />;
+  return <ProductsPageClient initialProducts={products} />;
 }
