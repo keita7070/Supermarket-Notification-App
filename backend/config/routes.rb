@@ -13,7 +13,6 @@ Rails.application.routes.draw do
       end
     end
 
-  Ryby
   devise_for :users
 
   root 'users#show'
