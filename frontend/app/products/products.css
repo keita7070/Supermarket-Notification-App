@@ -342,6 +342,7 @@
 .productsPage .drawer.show {
   transform: translateX(0);
 }
+
 .productsPage .drawer-scroll {
   flex: 1;
   overflow-y: auto;
@@ -361,6 +362,7 @@
   cursor: pointer;
   font-size: 14px;
 }
+
 .productsPage .drawer-photo {
   height: 180px;
   border-radius: 18px;

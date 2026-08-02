@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, FormEvent, ChangeEvent } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { getProduct, updateProduct } from "@/lib/api";
 import { Product } from "@/types/product";
+import { useRequireStoreAuth } from "@/lib/useRequireStoreAuth";
 
 const CATEGORIES = ["精肉", "青果", "惣菜", "鮮魚", "パン", "乳製品"];
 
@@ -18,6 +19,7 @@ function toDatetimeLocal(value: string | null): string {
 export default function EditProductPage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
+  const { ready } = useRequireStoreAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [loading, setLoading] = useState(true);
@@ -90,7 +92,7 @@ export default function EditProductPage() {
     }
   }
 
-  if (loading) return <div className="p-8 text-center">読み込み中...</div>;
+  if (!ready || loading) return <div className="p-8 text-center">読み込み中...</div>;
 
   return (
     <main className="min-h-screen bg-[#f3e4c0] p-4 md:p-10">
