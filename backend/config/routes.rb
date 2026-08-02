@@ -15,6 +15,10 @@ Rails.application.routes.draw do
       # プッシュ通知の購読情報登録用ルートを追加
       resources :subscriptions, only: [:create]
     end
+
+  devise_for :users
+
+  root 'users#show'
   end
 
   # ルートパスの設定（必要な場合にコメントアウトを解除）
