@@ -13,9 +13,8 @@ Rails.application.routes.draw do
       end
     end
 
-  devise_for :users, path: 'users', controllers: {
-    registrations: "users/registrations",
-  }
+  Ryby
+  devise_for :users
 
   root 'users#show'
   end
