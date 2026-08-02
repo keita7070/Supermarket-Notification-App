@@ -1,4 +1,5 @@
 class User < ApplicationRecord
-  has_many :notification_logs, dependent: :destroy
-  devise :database_authenticatable, :recoverable, :rememberable, :validatable
+  # Deviseのモジュールを安全に読み込ませるための設定
+  devise :database_authenticatable, :registerable,
+         :recoverable, :rememberable, :validatable
 end
