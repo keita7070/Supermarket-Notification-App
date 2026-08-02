@@ -7,7 +7,7 @@ class Api::V1::ProductsController < ApplicationController
     # 販売中(on_sale)の商品のみを取得し、新しい順に並べる
     # ※ includes(:store) でN+1問題を防止
     @products = Product.includes(:store).where(status: :on_sale).order(created_at: :desc)
-
+    @products = @products.where(status: :on_sale) unless params[:all] == "true"
     # データをJSON形式に変換してフロントエンドに返却
     render json: @products.map { |product| product_as_json(product) }
   end
@@ -89,7 +89,14 @@ class Api::V1::ProductsController < ApplicationController
     product.as_json.merge(
       discount_percentage: product.discount_rate,
       expired: product.respond_to?(:expired?) ? product.expired? : false,
-      store_name: product.store&.name
+      store_name: product.store&.name,
+      store: product.store && {
+        id: product.store.id,
+        name: product.store.name,
+        address: product.store.address,
+        business_hours: product.store.business_hours
+      }
     )
   end
+
 end
